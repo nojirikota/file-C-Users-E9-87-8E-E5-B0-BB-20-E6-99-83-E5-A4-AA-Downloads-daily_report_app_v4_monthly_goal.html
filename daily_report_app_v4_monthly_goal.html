@@ -1,0 +1,338 @@
+
+<h2 class="sr-only">優しい緑背景の日報管理アプリ。当月目標欄付き、当日・当週・当月別の進捗率管理。</h2>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+.app{max-width:720px;margin:0 auto;font-family:'Noto Sans JP',sans-serif;font-size:14px;line-height:1.6;color:#1a3a2a;padding:1.25rem;background:#e8f5ec;border-radius:16px}
+.tabs{display:flex;gap:0;background:#d4edda;border-radius:12px;padding:4px;margin-bottom:1.5rem}
+.tab{flex:1;padding:9px 12px;font-size:13px;font-weight:500;color:#3a7d54;cursor:pointer;border:none;background:none;border-radius:10px;transition:all .2s;font-family:inherit;text-align:center}
+.tab:hover{color:#1a5c35}
+.tab.active{background:#fff;color:#1a5c35}
+.card{background:#fff;border:0.5px solid #c3e0cc;border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.card-title{font-size:15px;font-weight:500;color:#1a5c35}
+.badge{font-size:11px;padding:3px 10px;border-radius:999px;font-weight:500}
+.b-ok{background:#d4edda;color:#1a5c35}.b-warn{background:#fff3cd;color:#856404}.b-ng{background:#f8d7da;color:#842029}.b-info{background:#d1ecf1;color:#0c5460}
+label{display:block;font-size:12px;font-weight:500;color:#5a8a6a;margin-bottom:4px;letter-spacing:.02em}
+input[type=text],input[type=date],textarea,select{width:100%;padding:8px 12px;border:0.5px solid #c3e0cc;border-radius:10px;font-size:14px;font-family:inherit;background:#f6faf7;color:#1a3a2a;transition:border .15s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#3a9d5e}
+textarea{resize:vertical;min-height:72px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-full{margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 24px;border-radius:10px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;border:none;transition:all .15s}
+.btn:active{transform:scale(.98)}
+.btn-p{background:#3a9d5e;color:#fff}.btn-p:hover{background:#2d7a49}
+.btn-o{background:#f0f8f2;border:0.5px solid #c3e0cc;color:#5a8a6a}.btn-o:hover{background:#e0f0e5}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:1.5rem}
+.metric{background:#f0f8f2;border-radius:12px;padding:1rem}
+.metric-l{font-size:12px;color:#5a8a6a;margin-bottom:4px}
+.metric-v{font-size:22px;font-weight:500;color:#1a5c35}
+.metric-s{font-size:11px;color:#8ab39a;margin-top:2px}
+.ring-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:1rem}
+.ring-card{text-align:center;padding:1rem;background:#f0f8f2;border-radius:12px}
+.ring-label{font-size:12px;font-weight:500;color:#5a8a6a;margin-bottom:8px}
+.ring-wrap{position:relative;width:90px;height:90px;margin:0 auto 8px}
+.ring-wrap svg{width:90px;height:90px;transform:rotate(-90deg)}
+.ring-wrap circle{fill:none;stroke-width:6;stroke-linecap:round}
+.ring-bg{stroke:#d4edda}
+.ring-val{font-size:18px;font-weight:500;color:#1a5c35;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.ring-sub{font-size:11px;color:#8ab39a}
+.pbar{display:flex;align-items:center;gap:8px;margin-top:6px}
+.pbar-track{flex:1;height:4px;background:#d4edda;border-radius:2px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:2px;transition:width .4s}
+.pbar-lbl{font-size:11px;color:#8ab39a;min-width:30px;text-align:right}
+.ritem{display:flex;gap:12px;padding:12px 0;border-bottom:0.5px solid #d4edda;align-items:flex-start}
+.ritem:last-child{border-bottom:none}
+.avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.rmeta{flex:1;min-width:0}
+.rname{font-size:13px;font-weight:500;color:#1a5c35}
+.rtime{font-size:11px;color:#8ab39a}
+.rsum{font-size:13px;color:#4a7a5a;margin-top:4px;line-height:1.5}
+.chip-g{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{padding:6px 14px;border-radius:999px;font-size:12px;border:0.5px solid #c3e0cc;background:#f6faf7;color:#5a8a6a;cursor:pointer;transition:all .15s;font-family:inherit}
+.chip.sel{background:#3a9d5e;color:#fff;border-color:#3a9d5e}
+.ai-box{background:#d4edda;border:0.5px solid #a8d5b8;border-radius:14px;padding:1rem 1.25rem;margin-bottom:1rem}
+.ai-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ai-ico{width:22px;height:22px;background:#3a9d5e;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ai-ico svg{width:12px;height:12px}
+.ai-ttl{font-size:13px;font-weight:500;color:#1a5c35}
+.ai-txt{font-size:13px;color:#2d5a3e;line-height:1.7}
+.hidden{display:none}
+.fade{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.empty{text-align:center;padding:2rem;color:#8ab39a;font-size:13px}
+.prog-box{background:#f0f8f2;border-radius:12px;padding:1rem;margin-bottom:12px}
+.prog-row{display:grid;grid-template-columns:60px 1fr 40px;align-items:center;gap:8px;margin-bottom:6px;font-size:13px}
+.prog-row span:first-child{color:#5a8a6a;font-size:12px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin-right:4px;margin-top:4px}
+.goal-box{background:#f0f8f2;border:0.5px solid #a8d5b8;border-radius:12px;padding:1rem;margin-bottom:12px}
+.goal-label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#1a5c35;margin-bottom:8px}
+.goal-ico{width:16px;height:16px}
+</style>
+
+<div class="app">
+<div class="tabs" id="tabs">
+<button class="tab active" data-tab="input">日報入力</button>
+<button class="tab" data-tab="list">一覧・管理</button>
+<button class="tab" data-tab="summary">AIサマリー</button>
+</div>
+
+<div id="p-input" class="panel fade">
+<div class="card">
+<div class="card-header"><span class="card-title"><span class="goal-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#3a9d5e" stroke-width="2"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66L7 19c4-4 6-7 10-11z"/><path d="M2 2s7 4 10 10"/></svg></span> 今日の日報を入力</span><span class="badge b-info" id="today-date"></span></div>
+<div class="form-row">
+<div><label>氏名</label><input type="text" id="f-name" placeholder="例：田中太郎"></div>
+<div><label>部署</label><select id="f-dept"><option value="">選択してください</option><option>営業部</option><option>総務部</option><option>製造部</option><option>物流部</option><option>経理部</option></select></div>
+</div>
+
+<div class="goal-box">
+<div class="goal-label"><svg class="goal-ico" viewBox="0 0 24 24" fill="none" stroke="#3a9d5e" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>当月目標</div>
+<textarea id="f-goal" placeholder="今月達成したい目標を記入してください（例：新規顧客5件獲得、不良率2%以下の維持）" style="min-height:60px;background:#fff"></textarea>
+</div>
+
+<div class="form-full"><label>今日の業務内容</label><textarea id="f-task" placeholder="主な業務内容を記入してください"></textarea></div>
+
+<div class="prog-box">
+<div style="font-size:13px;font-weight:500;color:#1a5c35;margin-bottom:10px">進捗率</div>
+<div class="prog-row"><span>当日</span><div><input type="range" min="0" max="100" value="50" step="5" id="sl-day"></div><span id="v-day" style="text-align:right;font-weight:500;color:#1a5c35">50%</span></div>
+<div class="prog-row"><span>当週</span><div><input type="range" min="0" max="100" value="30" step="5" id="sl-week"></div><span id="v-week" style="text-align:right;font-weight:500;color:#1a5c35">30%</span></div>
+<div class="prog-row"><span>当月</span><div><input type="range" min="0" max="100" value="20" step="5" id="sl-month"></div><span id="v-month" style="text-align:right;font-weight:500;color:#1a5c35">20%</span></div>
+</div>
+
+<div class="form-full"><label>ステータス</label>
+<div class="chip-g" id="status-chips"><span class="chip" data-val="順調">順調</span><span class="chip" data-val="やや遅れ">やや遅れ</span><span class="chip" data-val="要対応">要対応</span></div></div>
+<div class="form-row">
+<div><label>気分・コンディション</label><div class="chip-g" id="mood-chips"><span class="chip" data-val="good">好調</span><span class="chip" data-val="normal">普通</span><span class="chip" data-val="tired">疲労</span></div></div>
+<div><label>明日の予定</label><input type="text" id="f-tomorrow" placeholder="明日取り組むこと"></div>
+</div>
+<div class="form-full"><label>課題・相談事項</label><textarea id="f-issue" placeholder="困っていることや相談したいこと" style="min-height:56px"></textarea></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+<button class="btn btn-o" onclick="clearForm()">クリア</button>
+<button class="btn btn-p" onclick="submitReport()">提出する</button>
+</div>
+</div>
+</div>
+
+<div id="p-list" class="panel hidden">
+<div class="ring-group">
+<div class="ring-card"><div class="ring-label">当日平均</div><div class="ring-wrap"><svg viewBox="0 0 90 90"><circle class="ring-bg" cx="45" cy="45" r="38"/><circle id="rc-day" cx="45" cy="45" r="38" stroke="#3a9d5e" stroke-dasharray="0 239" style="transition:stroke-dasharray .6s"/></svg><span class="ring-val" id="rv-day">—</span></div><div class="ring-sub" id="rs-day">データなし</div></div>
+<div class="ring-card"><div class="ring-label">当週平均</div><div class="ring-wrap"><svg viewBox="0 0 90 90"><circle class="ring-bg" cx="45" cy="45" r="38"/><circle id="rc-week" cx="45" cy="45" r="38" stroke="#5bb87a" stroke-dasharray="0 239" style="transition:stroke-dasharray .6s"/></svg><span class="ring-val" id="rv-week">—</span></div><div class="ring-sub" id="rs-week">データなし</div></div>
+<div class="ring-card"><div class="ring-label">当月平均</div><div class="ring-wrap"><svg viewBox="0 0 90 90"><circle class="ring-bg" cx="45" cy="45" r="38"/><circle id="rc-month" cx="45" cy="45" r="38" stroke="#8cc9a0" stroke-dasharray="0 239" style="transition:stroke-dasharray .6s"/></svg><span class="ring-val" id="rv-month">—</span></div><div class="ring-sub" id="rs-month">データなし</div></div>
+</div>
+<div class="metrics">
+<div class="metric"><div class="metric-l">本日の提出数</div><div class="metric-v" id="m-count">0</div><div class="metric-s">名</div></div>
+<div class="metric"><div class="metric-l">要対応</div><div class="metric-v" id="m-alert" style="color:#842029">0</div><div class="metric-s">件</div></div>
+<div class="metric"><div class="metric-l">疲労報告</div><div class="metric-v" id="m-tired">0</div><div class="metric-s">名</div></div>
+</div>
+<div class="card">
+<div class="card-header"><span class="card-title">日報一覧</span>
+<select id="filter-dept" style="width:auto;padding:4px 10px;font-size:12px;font-family:inherit;background:#f6faf7;border:0.5px solid #c3e0cc;border-radius:8px;color:#1a3a2a" onchange="renderList()"><option value="">全部署</option><option>営業部</option><option>総務部</option><option>製造部</option><option>物流部</option><option>経理部</option></select></div>
+<div id="report-list"><div class="empty">まだ日報が提出されていません</div></div>
+</div>
+<div style="position:relative;width:100%;height:220px;margin-top:1rem">
+<canvas id="deptChart" role="img" aria-label="部署別の当日・当週・当月進捗率を示す横棒グラフ">部署別進捗率チャート</canvas>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;font-size:12px;color:#5a8a6a">
+<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#3a9d5e"></span>当日</span>
+<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#5bb87a"></span>当週</span>
+<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#8cc9a0"></span>当月</span>
+</div>
+</div>
+
+<div id="p-summary" class="panel hidden">
+<div class="ai-box">
+<div class="ai-hdr"><div class="ai-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><span class="ai-ttl">AI日報サマリー</span></div>
+<div class="ai-txt" id="ai-summary">日報が提出されると、AIが自動で当日・当週・当月の傾向分析を生成します。</div>
+</div>
+<div class="card"><div class="card-header"><span class="card-title">部署別ハイライト</span></div><div id="dept-hl"><div class="empty">データ蓄積中...</div></div></div>
+<div class="card" style="margin-top:1rem"><div class="card-header"><span class="card-title">注目ポイント</span></div><div id="attn-pts"><div class="empty">日報の提出をお待ちしています</div></div></div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const reports=[];
+const avClrs=['#3a9d5e','#2d7a49','#5bb87a','#8cc9a0','#1a5c35','#48a868','#6dbf88'];
+let selStatus='',selMood='';
+const C=239;
+
+const today=new Date();
+document.getElementById('today-date').textContent=today.getFullYear()+'/'+(today.getMonth()+1)+'/'+today.getDate();
+
+document.querySelectorAll('.tab').forEach(t=>{
+t.addEventListener('click',()=>{
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+t.classList.add('active');
+document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));
+const p=document.getElementById('p-'+t.dataset.tab);
+p.classList.remove('hidden');p.classList.add('fade');
+if(t.dataset.tab==='list')renderChart();
+})});
+
+['sl-day','sl-week','sl-month'].forEach(id=>{
+const el=document.getElementById(id);
+const out=document.getElementById('v-'+id.split('-')[1]);
+el.addEventListener('input',()=>{out.textContent=el.value+'%'});
+});
+
+function chipSetup(cid,setter){
+document.querySelectorAll('#'+cid+' .chip').forEach(c=>{
+c.addEventListener('click',()=>{
+document.querySelectorAll('#'+cid+' .chip').forEach(x=>x.classList.remove('sel'));
+c.classList.add('sel');setter(c.dataset.val);
+})});}
+chipSetup('status-chips',v=>{selStatus=v});
+chipSetup('mood-chips',v=>{selMood=v});
+
+function clearForm(){
+['f-name','f-task','f-issue','f-tomorrow','f-goal'].forEach(id=>document.getElementById(id).value='');
+document.getElementById('f-dept').selectedIndex=0;
+document.getElementById('sl-day').value=50;document.getElementById('v-day').textContent='50%';
+document.getElementById('sl-week').value=30;document.getElementById('v-week').textContent='30%';
+document.getElementById('sl-month').value=20;document.getElementById('v-month').textContent='20%';
+document.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+selStatus='';selMood='';
+}
+
+function submitReport(){
+const name=document.getElementById('f-name').value.trim();
+const dept=document.getElementById('f-dept').value;
+const task=document.getElementById('f-task').value.trim();
+if(!name||!dept||!task){alert('氏名・部署・業務内容は必須です');return}
+reports.push({name,dept,task,goal:document.getElementById('f-goal').value.trim(),status:selStatus||'順調',pDay:parseInt(document.getElementById('sl-day').value),pWeek:parseInt(document.getElementById('sl-week').value),pMonth:parseInt(document.getElementById('sl-month').value),mood:selMood||'normal',issue:document.getElementById('f-issue').value.trim(),tomorrow:document.getElementById('f-tomorrow').value.trim(),time:new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}),color:avClrs[reports.length%avClrs.length]});
+clearForm();alert(name+'さんの日報を提出しました');updateAll();
+}
+
+function setRing(id,pct,label){
+const d=Math.round(C*pct/100);
+document.getElementById('rc-'+id).setAttribute('stroke-dasharray',d+' '+C);
+document.getElementById('rv-'+id).textContent=Math.round(pct)+'%';
+document.getElementById('rs-'+id).textContent=label;
+}
+
+function updateAll(){
+const n=reports.length;
+document.getElementById('m-count').textContent=n;
+document.getElementById('m-alert').textContent=reports.filter(r=>r.status==='要対応').length;
+document.getElementById('m-tired').textContent=reports.filter(r=>r.mood==='tired').length;
+if(n){
+setRing('day',Math.round(reports.reduce((s,r)=>s+r.pDay,0)/n),n+'名の平均');
+setRing('week',Math.round(reports.reduce((s,r)=>s+r.pWeek,0)/n),n+'名の平均');
+setRing('month',Math.round(reports.reduce((s,r)=>s+r.pMonth,0)/n),n+'名の平均');
+}
+renderList();generateSummary();
+}
+
+function renderList(){
+const f=document.getElementById('filter-dept').value;
+const fl=f?reports.filter(r=>r.dept===f):reports;
+const el=document.getElementById('report-list');
+if(!fl.length){el.innerHTML='<div class="empty">該当する日報がありません</div>';return}
+el.innerHTML=fl.slice().reverse().map(r=>{
+const bc=r.status==='順調'?'b-ok':r.status==='やや遅れ'?'b-warn':'b-ng';
+const ml=r.mood==='good'?'好調':r.mood==='tired'?'疲労':'普通';
+return `<div class="ritem fade">
+<div class="avatar" style="background:${r.color}22;color:${r.color}">${r.name.slice(0,1)}</div>
+<div class="rmeta">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span class="rname">${r.name} <span style="font-weight:400;color:#8ab39a;font-size:12px">${r.dept}</span></span>
+<span class="badge ${bc}">${r.status}</span></div>
+${r.goal?`<div style="margin-top:4px;padding:6px 10px;background:#f0f8f2;border-radius:8px;font-size:12px;color:#1a5c35"><svg style="width:12px;height:12px;vertical-align:-1px;margin-right:4px" viewBox="0 0 24 24" fill="none" stroke="#3a9d5e" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>${r.goal}</div>`:''}
+<div class="rsum">${r.task}</div>
+${r.issue?`<div style="margin-top:4px;font-size:12px;color:#842029">課題: ${r.issue}</div>`:''}
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px">
+<div><div style="font-size:11px;color:#8ab39a">当日</div><div class="pbar"><div class="pbar-track"><div class="pbar-fill" style="width:${r.pDay}%;background:#3a9d5e"></div></div><span class="pbar-lbl">${r.pDay}%</span></div></div>
+<div><div style="font-size:11px;color:#8ab39a">当週</div><div class="pbar"><div class="pbar-track"><div class="pbar-fill" style="width:${r.pWeek}%;background:#5bb87a"></div></div><span class="pbar-lbl">${r.pWeek}%</span></div></div>
+<div><div style="font-size:11px;color:#8ab39a">当月</div><div class="pbar"><div class="pbar-track"><div class="pbar-fill" style="width:${r.pMonth}%;background:#8cc9a0"></div></div><span class="pbar-lbl">${r.pMonth}%</span></div></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+<span class="tag" style="background:#f0f8f2;color:#5a8a6a">体調: ${ml}</span>
+<span class="rtime">${r.time} 提出</span></div>
+</div></div>`}).join('');
+}
+
+let chart=null;
+function renderChart(){
+const depts={};
+reports.forEach(r=>{
+if(!depts[r.dept])depts[r.dept]={d:0,w:0,m:0,n:0};
+depts[r.dept].d+=r.pDay;depts[r.dept].w+=r.pWeek;depts[r.dept].m+=r.pMonth;depts[r.dept].n++;
+});
+const labels=Object.keys(depts);
+if(!labels.length)return;
+const ctx=document.getElementById('deptChart');
+if(chart)chart.destroy();
+const h=Math.max(220,labels.length*50+80);
+ctx.parentElement.style.height=h+'px';
+chart=new Chart(ctx,{
+type:'bar',
+data:{labels,datasets:[
+{label:'当日',data:labels.map(l=>Math.round(depts[l].d/depts[l].n)),backgroundColor:'#3a9d5e',borderRadius:3,barPercentage:.7,categoryPercentage:.7},
+{label:'当週',data:labels.map(l=>Math.round(depts[l].w/depts[l].n)),backgroundColor:'#5bb87a',borderRadius:3,barPercentage:.7,categoryPercentage:.7},
+{label:'当月',data:labels.map(l=>Math.round(depts[l].m/depts[l].n)),backgroundColor:'#8cc9a0',borderRadius:3,barPercentage:.7,categoryPercentage:.7}
+]},
+options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+scales:{x:{max:100,grid:{color:'rgba(58,157,94,0.08)'},ticks:{callback:v=>v+'%',font:{size:11},color:'#5a8a6a'}},y:{grid:{display:false},ticks:{font:{size:12},color:'#1a5c35'}}},
+plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw+'%'}}}}
+});
+}
+
+function generateSummary(){
+if(reports.length<2)return;
+const n=reports.length;
+const avgD=Math.round(reports.reduce((s,r)=>s+r.pDay,0)/n);
+const avgW=Math.round(reports.reduce((s,r)=>s+r.pWeek,0)/n);
+const avgM=Math.round(reports.reduce((s,r)=>s+r.pMonth,0)/n);
+const tired=reports.filter(r=>r.mood==='tired').length;
+const alerts=reports.filter(r=>r.status==='要対応');
+const withGoals=reports.filter(r=>r.goal);
+let txt=`本日${n}名が提出。平均進捗率は当日${avgD}%、当週${avgW}%、当月${avgM}%です。`;
+if(withGoals.length)txt+=`${withGoals.length}名が当月目標を設定済み。`;
+if(avgD>avgW&&avgW>avgM)txt+=`各期間の進捗が段階的に進んでおり、計画通りの推移です。`;
+else if(avgD<avgW)txt+=`当日の進捗が当週平均を下回っており、本日のペースにやや遅れが見られます。`;
+if(tired>0)txt+=`${tired}名が疲労を報告。業務負荷の確認を推奨します。`;
+if(alerts.length>0)txt+=`「要対応」${alerts.length}件：${alerts.map(a=>a.name+'('+a.dept+')').join('、')}。`;
+document.getElementById('ai-summary').textContent=txt;
+
+const depts={};
+reports.forEach(r=>{
+if(!depts[r.dept])depts[r.dept]={n:0,d:0,w:0,m:0,issues:[],goals:[]};
+const dd=depts[r.dept];dd.n++;dd.d+=r.pDay;dd.w+=r.pWeek;dd.m+=r.pMonth;
+if(r.issue)dd.issues.push(r.issue);
+if(r.goal)dd.goals.push(r.goal);
+});
+let dh='';
+Object.keys(depts).forEach(d=>{
+const dep=depts[d];
+const ad=Math.round(dep.d/dep.n),aw=Math.round(dep.w/dep.n),am=Math.round(dep.m/dep.n);
+dh+=`<div style="padding:10px 0;border-bottom:0.5px solid #d4edda">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span style="font-size:13px;font-weight:500;color:#1a5c35">${d}</span>
+<span style="font-size:12px;color:#5a8a6a">${dep.n}名</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px">
+<div><div style="font-size:11px;color:#8ab39a">当日</div><div class="pbar"><div class="pbar-track"><div class="pbar-fill" style="width:${ad}%;background:#3a9d5e"></div></div><span class="pbar-lbl">${ad}%</span></div></div>
+<div><div style="font-size:11px;color:#8ab39a">当週</div><div class="pbar"><div class="pbar-track"><div class="pbar-fill" style="width:${aw}%;background:#5bb87a"></div></div><span class="pbar-lbl">${aw}%</span></div></div>
+<div><div style="font-size:11px;color:#8ab39a">当月</div><div class="pbar"><div class="pbar-track"><div class="pbar-fill" style="width:${am}%;background:#8cc9a0"></div></div><span class="pbar-lbl">${am}%</span></div></div>
+</div>
+${dep.issues.length?`<div style="font-size:12px;color:#842029;margin-top:4px">課題 ${dep.issues.length}件</div>`:''}
+</div>`;
+});
+document.getElementById('dept-hl').innerHTML=dh||'<div class="empty">データなし</div>';
+
+let attn='';
+if(alerts.length)attn+=alerts.map(a=>`<div style="padding:8px 0;border-bottom:0.5px solid #d4edda"><div style="font-size:13px;font-weight:500;color:#842029">${a.name}（${a.dept}）</div><div style="font-size:12px;color:#4a7a5a;margin-top:2px">${a.issue||a.task}</div></div>`).join('');
+const lowDay=reports.filter(r=>r.pDay<40);
+if(lowDay.length)attn+=lowDay.map(r=>`<div style="padding:8px 0;border-bottom:0.5px solid #d4edda"><div style="font-size:13px;font-weight:500;color:#856404">${r.name}（${r.dept}）— 当日進捗 ${r.pDay}%</div><div style="font-size:12px;color:#4a7a5a;margin-top:2px">進捗遅延の確認を推奨</div></div>`).join('');
+document.getElementById('attn-pts').innerHTML=attn||'<div class="empty" style="color:#3a9d5e">特に注目すべき点はありません</div>';
+}
+
+const sample=[
+{name:'佐藤健一',dept:'営業部',task:'A社への提案資料作成完了。午後に先方とオンライン会議を実施。',goal:'新規顧客5件獲得',status:'順調',pDay:85,pWeek:60,pMonth:35,mood:'good',issue:'',tomorrow:'B社見積書作成',time:'17:30',color:avClrs[0]},
+{name:'鈴木美咲',dept:'総務部',task:'月末の経費精算処理を実施。新入社員の社会保険手続き書類準備。',goal:'経費処理の平均所要時間を20%短縮',status:'順調',pDay:90,pWeek:70,pMonth:45,mood:'normal',issue:'',tomorrow:'給与計算の最終チェック',time:'17:45',color:avClrs[1]},
+{name:'田中誠',dept:'製造部',task:'ライン3の設備点検。午後から新製品の試作品検査。不良率が基準超過。',goal:'不良率2%以下を維持',status:'やや遅れ',pDay:55,pWeek:40,pMonth:25,mood:'tired',issue:'不良率3.2%で目標2%を超過。原因調査中。',tomorrow:'不良原因の特定と対策',time:'18:00',color:avClrs[2]},
+{name:'山本由紀',dept:'営業部',task:'既存顧客10社へのフォローアップ電話。3社から追加発注の引き合い。',goal:'既存顧客からのリピート率80%達成',status:'順調',pDay:75,pWeek:55,pMonth:30,mood:'good',issue:'',tomorrow:'追加発注の見積作成',time:'17:15',color:avClrs[3]},
+{name:'小林大輔',dept:'物流部',task:'午前の出荷完了。午後に棚卸し実施、在庫差異2箇所で発生。',goal:'在庫差異ゼロを達成',status:'要対応',pDay:35,pWeek:25,pMonth:15,mood:'tired',issue:'C-12棚とD-05棚で在庫数不一致。至急原因究明が必要。',tomorrow:'在庫差異の原因調査',time:'18:20',color:avClrs[4]}
+];
+sample.forEach(s=>reports.push(s));
+updateAll();
+</script>
